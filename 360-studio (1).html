@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>360° Studio</title>
+<style>
+:root{--bg:#0b0e12;--panel:#151a21;--muted:#8e9aa8;--accent:#b9e36a;--line:#28313c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6f8;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0e12ed;z-index:4}
+.logo{font-weight:800;letter-spacing:.3px}.logo span{color:var(--accent)}button{border:0;border-radius:13px;padding:12px 15px;background:#252e39;color:#fff;font-weight:650;font-size:14px}button.primary{background:var(--accent);color:#10150a}button:disabled{opacity:.35}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.45}
+#preview{width:100%;aspect-ratio:4/3;background:#080a0d;border-radius:15px;overflow:hidden;position:relative;display:grid;place-items:center}
+#video{width:100%;height:100%;object-fit:cover;display:none}#canvas{width:100%;height:100%;object-fit:contain;display:none}
+.placeholder{text-align:center;padding:24px;color:var(--muted)}.crosshair{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(90deg,transparent 49.8%,#ffffff66 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,#ffffff66 50%,transparent 50.2%)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.controls button{flex:1;min-width:105px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.row label{font-size:14px}.row input{width:48%}
+input[type=range]{accent-color:var(--accent)}select{background:#252e39;color:#fff;border:1px solid var(--line);border-radius:10px;padding:9px}
+#shots{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.shot{min-width:76px;height:58px;border-radius:10px;background:#29313b;display:grid;place-items:center;color:#cbd4dd;font-size:12px}
+#status{margin-top:9px;color:var(--accent);font-size:13px;min-height:18px}
+.progress{height:7px;background:#27313c;border-radius:9px;overflow:hidden;margin-top:12px}.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.note{border-left:3px solid var(--accent);padding:10px 12px;background:#1c242c;border-radius:0 10px 10px 0}
+@media(min-width:650px){main{grid-template-columns:1.2fr .8fr;align-items:start}header{padding:0 max(18px,calc((100vw - 760px)/2))}.capture{grid-column:1}.edit{grid-column:2;grid-row:1 / span 2}.gallery{grid-column:1}}
+</style></head>
+<body>
+<header><div class="logo">◉ <span>360°</span> STUDIO</div><div class="muted">PANORAMA CAPTURE</div></header>
+<main>
+<section class="card capture">
+<h2>360° aufnehmen</h2>
+<div id="preview"><div class="placeholder" id="placeholder"><div style="font-size:38px">◎</div><b>Kamera bereit?</b><p class="muted">Starte die Kamera und drehe dich langsam um die eigene Achse. Halte das Handy möglichst auf gleicher Höhe.</p></div><video id="video" autoplay playsinline muted></video><canvas id="canvas"></canvas><div class="crosshair" id="crosshair"></div></div>
+<div class="controls"><button class="primary" id="start">Kamera starten</button><button id="snap" disabled>Foto aufnehmen</button><button id="stop" disabled>Stoppen</button></div>
+<div class="progress"><div id="bar"></div></div><div id="status">Für die Aufnahme Kamerazugriff erlauben. HTTPS erforderlich.</div>
+<p class="muted">Tipp: Nimm mehrere überlappende Bilder rundherum auf. Die App fügt sie anschließend zu einem Panorama zusammen.</p>
+</section>
+<section class="card edit">
+<h2>Intelligente Anpassung & Schnitt</h2>
+<div class="note muted">Automatik optimiert Belichtung, Kontrast und Farbe. Der Zuschnitt lässt sich danach manuell anpassen.</div>
+<div class="row"><label>Helligkeit</label><input id="bright" type="range" min="50" max="160" value="100"></div>
+<div class="row"><label>Kontrast</label><input id="contrast" type="range" min="50" max="170" value="100"></div>
+<div class="row"><label>Sättigung</label><input id="sat" type="range" min="0" max="180" value="100"></div>
+<div class="row"><label>Zoom / Schnitt</label><input id="zoom" type="range" min="100" max="180" value="100"></div>
+<div class="row"><label>Format</label><select id="ratio"><option value="2">Panorama 2:1</option><option value="1.7778">16:9</option><option value="1">1:1</option><option value="1.3333">4:3</option></select></div>
+<div class="controls"><button class="primary" id="auto">✨ Auto verbessern</button><button id="reset">Zurücksetzen</button><button id="save" disabled>Bild speichern</button></div>
+</section>
+<section class="card gallery"><h2>Aufnahme-Serie <span class="muted" id="count">0 Bilder</span></h2><div id="shots"><div class="shot">Noch leer</div></div><div class="controls"><button id="stitch" disabled>Panorama zusammensetzen</button><button id="clear">Serie löschen</button></div><p class="muted">Hinweis: Diese Demo nimmt Einzelbilder auf. Das automatische Zusammenfügen zu einem echten 360°-Panorama benötigt eine Bild-Stitching-Engine; hier wird eine einfache Vorschau aus den Aufnahmen erstellt.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), video=$('video'), canvas=$('canvas'), ctx=canvas.getContext('2d');
+let stream=null, photos=[], current=null, captureTimer=null;
+function status(s){$('status').textContent=s}
+async function start(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});video.srcObject=stream;video.style.display='block';$('placeholder').style.display='none';$('crosshair').style.display='block';$('start').disabled=true;$('snap').disabled=false;$('stop').disabled=false;status('Kamera aktiv – langsam drehen und überlappende Bilder aufnehmen.')}catch(e){status('Kamera nicht verfügbar: '+e.message+' — bitte Kamerazugriff erlauben und HTTPS verwenden.')}}
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';$('placeholder').style.display='grid';$('crosshair').style.display='none';$('start').disabled=false;$('snap').disabled=true;$('stop').disabled=true;status('Kamera gestoppt.')}
+function take(){if(!video.videoWidth)return;let c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);photos.push(c);renderShots();$('stitch').disabled=false;status('Bild '+photos.length+' aufgenommen. Drehe dich weiter und nimm den nächsten Abschnitt auf.');$('bar').style.width=Math.min(photos.length*12.5,100)+'%'}
+function renderShots(){$('count').textContent=photos.length+' Bilder';$('shots').innerHTML='';photos.forEach((p,i)=>{let d=document.createElement('div');d.className='shot';d.textContent='Bild '+(i+1);$('shots').appendChild(d)})}
+function draw(source){if(!source)return;let w=source.width||source.videoWidth,h=source.height||source.videoHeight;let ratio=+$('ratio').value, zoom=+$('zoom').value/100;let outW=1200,outH=outW/ratio;canvas.width=outW;canvas.height=outH;let scale=Math.max(outW/w,outH/h)*zoom, sw=outW/scale,sh=outH/scale,sx=(w-sw)/2,sy=(h-sh)/2;ctx.filter=`brightness(${$('bright').value}%) contrast(${$('contrast').value}%) saturate(${$('sat').value}%)`;ctx.drawImage(source,sx,sy,sw,sh,0,0,outW,outH);ctx.filter='none';canvas.style.display='block';video.style.display='none';$('save').disabled=false}
+function stitch(){if(!photos.length)return;let h=600,w=photos.length*400;let pano=document.createElement('canvas');pano.width=w;pano.height=h;let pctx=pano.getContext('2d');photos.forEach((p,i)=>{let slice=p.width/photos.length;pctx.drawImage(p,(p.width-slice)/2,0,slice,p.height,i*400,0,400,h)});current=pano;draw(current);status('Panorama-Vorschau erstellt. Für ein nahtloses echtes 360°-Bild ist spezialisiertes Stitching nötig.')}
+$('start').onclick=start;$('stop').onclick=stop;$('snap').onclick=take;$('stitch').onclick=stitch;
+['bright','contrast','sat','zoom','ratio'].forEach(id=>$(id).addEventListener('input',()=>{if(current)draw(current)}));
+$('auto').onclick=()=>{if(!current){status('Bitte zuerst Bilder aufnehmen und ein Panorama erstellen.');return}$('bright').value=108;$('contrast').value=112;$('sat').value=108;draw(current);status('Automatische Bildanpassung angewendet. Du kannst alle Regler weiter verändern.')};
+$('reset').onclick=()=>{$('bright').value=100;$('contrast').value=100;$('sat').value=100;$('zoom').value=100;$('ratio').value=2;if(current)draw(current)};
+$('save').onclick=()=>{if(!canvas.width)return;let a=document.createElement('a');a.download='360-panorama.jpg';a.href=canvas.toDataURL('image/jpeg',.92);a.click()};
+$('clear').onclick=()=>{photos=[];current=null;canvas.style.display='none';$('save').disabled=true;$('stitch').disabled=true;$('bar').style.width='0';renderShots();status('Aufnahme-Serie gelöscht.')};
+</script></body></html>
